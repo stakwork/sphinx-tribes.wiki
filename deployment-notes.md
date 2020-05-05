@@ -1,0 +1,76 @@
+**traefik.yaml**
+```
+providers:
+  docker: {}
+
+entryPoints:
+  web:
+    address: ":80"
+
+  websecure:
+    address: ":443"
+
+http:
+  routers:
+    tribes:
+      rule: "Host(`tribes.sphinx.chat`)"
+      service: tribes
+      # will terminate the TLS request
+      tls: {}
+
+certificatesResolvers:
+  http:
+    acme:
+      email: evanfeenstra@gmail.com
+      storage: acme.json
+      httpChallenge:
+        # used during the challenge
+        entryPoint: web
+```
+
+**docker-compose.yaml**
+```
+version: '2'
+
+services:
+  reverse-proxy:
+    # The official v2 Traefik docker image
+    image: traefik:v2.2
+    # Enables the web UI and tells Traefik to listen to docker
+    command: --api.insecure=true --providers.docker
+    ports:
+      # The HTTP port
+      - 80:80
+      # The Web UI (enabled by --api.insecure=true)
+      - 8080:8080
+      - 443:443
+    volumes:
+      # So that Traefik can listen to the Docker events
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  auth:
+    image: sphinx-auth
+    depends_on:
+      - reverse-proxy
+    ports:
+      - "9090:9090"
+    labels:
+      - "traefik.http.routers.auth.rule=Host(`auth.docker.localhost`)"
+    restart: on-failure
+
+  tribes:
+    image: sphinx-tribes
+    depends_on:
+      - auth
+      - reverse-proxy
+    ports:
+      - "5002:5002"
+      - "1883:1883"
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.tribes.entrypoints=websecure
+      - traefik.http.routers.tribes.rule=Host(`tribes.sphinx.chat`)
+      - traefik.http.routers.tribes.tls=true
+      - traefik.http.routers.tribes.tls.certresolver=http
+    restart: on-failure
+```

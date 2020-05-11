@@ -13,13 +13,8 @@ entryPoints:
   websecure:
     address: ":443"
 
-http:
-  routers:
-    tribes:
-      rule: "Host(`tribes.sphinx.chat`)"
-      service: tribes
-      tls:
-        certResolver: myresolver
+  mqtt:
+    address: ":8883"
 
 certificatesResolvers:
   myresolver:

@@ -45,6 +45,7 @@ services:
       - 80:80
       # The Web UI (enabled by --api.insecure=true)
       - 8080:8080
+      # entrypoints
       - 443:443
       - 8883:8883
     volumes:
@@ -73,8 +74,8 @@ services:
       - auth
       - reverse-proxy
     # ports:
-      # - "5002:5002"
-      # - "1883:1883"
+    #   - "5002:5002"
+    #   - "1883:1883"
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.tribes.rule=Host(`tribes.sphinx.chat`)"
@@ -88,6 +89,7 @@ services:
       - "traefik.tcp.routers.tribes.tls.certresolver=myresolver"
       - "traefik.tcp.routers.tribes.entrypoints=mqttsecure"
     restart: on-failure
+
 
 
 ```

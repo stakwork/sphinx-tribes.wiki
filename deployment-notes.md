@@ -19,13 +19,13 @@ http:
       tls: {}
 
 certificatesResolvers:
-  http:
+  myresolver:
     acme:
       email: evanfeenstra@gmail.com
       storage: acme.json
-      httpChallenge:
-        # used during the challenge
-        entryPoint: web
+      caServer: https://acme-staging-v02.api.letsencrypt.org/directory
+      dnsChallenge:
+        provider: route53
 ```
 
 **docker-compose.yaml**
@@ -68,9 +68,10 @@ services:
       - "1883:1883"
     labels:
       - traefik.enable=true
-      - traefik.http.routers.tribes.entrypoints=websecure
       - traefik.http.routers.tribes.rule=Host(`tribes.sphinx.chat`)
+      - traefik.http.services.tribes.loadbalancer.server.port=5002
+      - traefik.http.services.tribes.loadbalancer.server.port=1883
       - traefik.http.routers.tribes.tls=true
-      - traefik.http.routers.tribes.tls.certresolver=http
+      - traefik.http.routers.tribes.tls.certresolver=myresolver
     restart: on-failure
 ```

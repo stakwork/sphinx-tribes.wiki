@@ -16,7 +16,7 @@ entryPoints:
   websecure:
     address: ":443"
 
-  mqtt:
+  mqttsecure:
     address: ":8883"
 
 certificatesResolvers:
@@ -24,7 +24,7 @@ certificatesResolvers:
     acme:
       email: evanfeenstra@gmail.com
       storage: /letsencrypt/acme.json
-      caServer: https://acme-staging-v02.api.letsencrypt.org/directory
+      caServer: https://acme-v02.api.letsencrypt.org/directory
       dnsChallenge:
         provider: route53
 
@@ -72,21 +72,21 @@ services:
     depends_on:
       - auth
       - reverse-proxy
-    ports:
+    # ports:
       # - "5002:5002"
-      - "1883:1883"
+      # - "1883:1883"
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.tribes.rule=Host(`*.sphinx.chat`)"
+      - "traefik.http.routers.tribes.rule=Host(`tribes.sphinx.chat`)"
       - "traefik.http.services.tribes.loadbalancer.server.port=5002"
       - "traefik.http.routers.tribes.tls=true"
       - "traefik.http.routers.tribes.tls.certresolver=myresolver"
       - "traefik.http.routers.tribes.entrypoints=websecure"
-      # - "traefik.tcp.routers.tribes.rule=Host(`*.sphinx.chat`)"
-      # - "traefik.tcp.services.tribes.loadbalancer.server.port=1883"
-      # - "traefik.tcp.routers.tribes.tls=true"
-      # - "traefik.tcp.routers.tribes.tls.certresolver=myresolver"
-      # - "traefik.tcp.routers.tribes.entrypoints=mqtt"
+      - "traefik.tcp.routers.tribes.rule=HostSNI(`tribes.sphinx.chat`)"
+      - "traefik.tcp.services.tribes.loadbalancer.server.port=1883"
+      - "traefik.tcp.routers.tribes.tls=true"
+      - "traefik.tcp.routers.tribes.tls.certresolver=myresolver"
+      - "traefik.tcp.routers.tribes.entrypoints=mqttsecure"
     restart: on-failure
 
 

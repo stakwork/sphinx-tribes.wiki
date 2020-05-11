@@ -74,9 +74,12 @@ services:
       - traefik.enable=true
       - traefik.http.routers.tribes.rule=Host(`tribes.sphinx.chat`)
       - traefik.http.services.tribes.loadbalancer.server.port=5002
-      - traefik.http.services.tribes.loadbalancer.server.port=1883
       - traefik.http.routers.tribes.tls=true
       - traefik.http.routers.tribes.tls.certresolver=myresolver
+      - traefik.tcp.routers.tribes.rule=Host(`tribes.sphinx.chat`)
+      - traefik.tcp.services.tribes.loadbalancer.server.port=1883
+      - traefik.tcp.routers.tribes.tls=true
+      - traefik.tcp.routers.tribes.tls.certresolver=myresolver
     restart: on-failure
 
 ```

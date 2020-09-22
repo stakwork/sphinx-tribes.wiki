@@ -36,7 +36,7 @@ Loop through the bots array and check the following:
 The bot might also have a `commands` array, that will vary the price for different commands. If so, loop through the `bot.commands`
 
 - Split the message text on " " (needs at least 2 words)
-- If the `command` is '*' that means all commands match
+- If the `command` is `*` that means all commands match
 - If `command` is defined, then check against the second item in the word array. (For example, if the text is "/btc price", then check against "price")
 - If `price` is defined, then that is the price for this command
 - If `price_index` is defined, then we need to parse the amount from the message text iteself:

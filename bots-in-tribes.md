@@ -40,7 +40,7 @@ The bot might also have a `commands` array, that will vary the price for differe
 - If `command` is defined, then check that it equals the second item in the word array. (For example, if the text is "/btc quote", then check against "quote")
 - If `price` is defined, then that is the price for this command
 - If `price_index` is defined, then we need to parse the amount from the message text iteself:
-  - parseInt from the word array [`price_index`]
+  - get the amount by parsing an integer from the `word array[price_index]`
   - if the amount < `min_price` return a "Amount too low" error
   - if the amount > `max_price` return a "Amount too high" error
   - else the amount in the message is the price to attach
